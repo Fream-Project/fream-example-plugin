@@ -22,7 +22,7 @@
 
 	<properties>
 		<java.version>26</java.version>
-		<!-- The Fream server this plugin is built for (fream-plugin-api from fream-backend: mvn install there). -->
+		<!-- The Fream server this plugin is built for. fream-plugin-api of this version must be in the local Maven repository, see README.md. -->
 		<fream.version>0.7.0</fream.version>
 	</properties>
 

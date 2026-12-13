@@ -30,8 +30,15 @@ A test fails as long as manifest and `ExamplePlugin.ID` name different ids.
 
 ## Build
 
-Needs `fream-plugin-api` in the version `fream.version` of `pom.xml`: until it is in the package registry, run
-`./mvnw install -DskipTests` once in `fream-backend` (cloned next to this repository).
+Needs `fream-plugin-api` in the version `fream.version` of `pom.xml` in the local Maven repository. Download
+`fream-plugin-api-<version>.jar` from the [releases of fream-backend](https://github.com/Fream-Project/fream-backend/releases) and install it once:
+
+```bash
+mvn install:install-file -Dfile=fream-plugin-api-<version>.jar \
+  -DgroupId=org.fream -DartifactId=fream-plugin-api -Dversion=<version> -Dpackaging=jar
+```
+
+Alternatively run `./mvnw install -DskipTests` once in a clone of `fream-backend`.
 
 ```bash
 ./mvnw package
