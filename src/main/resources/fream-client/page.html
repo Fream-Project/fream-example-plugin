@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  Own page of the plugin (slot "page" in plugin.json). The client shows it as an entry in the navigation and, with
+  the slot "overlay", also as a window in the in game overlay.
+
+  Every page of a sandbox plugin runs in an isolated frame without access to the client. Everything goes through
+  the SDK (fream-plugin-sdk.js): FreamPlugin.connect() resolves with the object "fream" once the client is ready.
+  Network access is limited to the own backend (fream.api) and the addresses listed in plugin.json (fream.http).
+-->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="fream-plugin-sdk.js"></script></head>
+<body>
+<h1>Example plugin</h1>
+<p id="greeting" class="muted">...</p>
+<p><button id="ping">Send me a message</button></p>
+
+<h2>My notes</h2>
+<form id="add"><input id="text" maxlength="500" placeholder="New note"> <button>Add</button> <span id="state" class="muted"></span></form>
+<ul id="notes"></ul>
+
+<p class="muted" id="info"></p>
+<script>
+  FreamPlugin.connect().then(function (fream) {
+    var $ = function (id) { return document.getElementById(id); };
+
+    // fream.info holds plugin id and version, slot, context, language and the theme of the client.
+    $('info').textContent = 'Slot: ' + fream.info.slot + ', language: ' + fream.info.locale;
+
+    // GET /api/plugins/example/hello with the login of the user. 403 if a role denies the right greet.
+    fream.api('/hello').then(function (r) {
+      $('greeting').textContent = r.json ? r.json.greeting : 'HTTP ' + r.status;
+    });
+
+    // The backend answers with a message (PluginMessenger), background.html turns it into a toast.
+    $('ping').onclick = function () { fream.api('/ping', { method: 'POST' }); };
+
+    function render(r) {
+      var list = $('notes');
+      list.textContent = '';
+      if (!r.json) { $('state').textContent = 'HTTP ' + r.status; return; }
+      var notes = r.json.notes;
+      Object.keys(notes).forEach(function (id) {
+        var li = document.createElement('li');
+        li.textContent = notes[id] + ' ';
+        var del = document.createElement('button');
+        del.textContent = 'Delete';
+        del.onclick = function () { fream.api('/notes/' + encodeURIComponent(id), { method: 'DELETE' }).then(load); };
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+      // limit -1 means unlimited (LimitDefinition.UNLIMITED on the server).
+      $('state').textContent = r.json.limit < 0 ? '' : Object.keys(notes).length + ' / ' + r.json.limit;
+    }
+
+    function load() { return fream.api('/notes').then(render); }
+
+    $('add').onsubmit = function (e) {
+      e.preventDefault();
+      // An object as body is sent as JSON. The controller receives it as a map.
+      fream.api('/notes', { method: 'POST', body: { text: $('text').value } }).then(function (r) {
+        if (r.status === 409) { fream.toast('Example plugin', 'Your role allows no more notes.'); return; }
+        if (r.status !== 200) { $('state').textContent = r.json && r.json.error ? r.json.error : 'HTTP ' + r.status; return; }
+        $('text').value = '';
+        load();
+      });
+    };
+    load();
+  });
+</script>
+</body></html>

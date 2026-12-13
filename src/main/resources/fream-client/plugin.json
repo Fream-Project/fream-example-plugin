@@ -1,0 +1,12 @@
+{
+  "level": "sandbox",
+  "title": {"en": "Example", "de": "Beispiel"},
+  "pages": {
+    "page": "page.html",
+    "gamePanel": "game.html",
+    "settings": "settings.html",
+    "overlay": "page.html",
+    "background": "background.html"
+  },
+  "network": []
+}

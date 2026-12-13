@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  Configuration page of the plugin in the admin panel (descriptor: .configPage("index.html")). The admin panel shows
+  it behind the gear icon of the plugin. Without a page of its own, the gear shows a form with the settings of the
+  plugin instead.
+
+  The page is served from /api/plugins/<id>/admin/, the same origin as the admin panel. After loading, the panel
+  sends a message {type: "fream:init", pluginId, token, theme}. The token is the login of the admin and works for
+  every Fream endpoint the admin may use, the endpoints of the plugin (here /stats and /hello) as well as the core
+  API. Settings of a plugin are saved with POST /api/settings/set, which runs the SettingValidator of the plugin
+  first. Admins with the right to manage plugins may change them, even without the right to manage settings.
+-->
+<html><head><meta charset="utf-8"><title>Example plugin</title>
+<style>
+  body { margin: 0; padding: 20px; font-family: system-ui, sans-serif; background: #0f1924; color: #c6d4df; }
+  h1 { font-size: 1.1rem; color: #fff; margin: 0 0 16px; }
+  label { display: block; margin: 12px 0 6px; font-size: 0.85rem; color: #8f98a0; }
+  input { width: min(480px, 100%); padding: 6px; background: #10141b; color: #c6d4df; border: 1px solid #333; border-radius: 4px; }
+  button { margin-top: 10px; padding: 6px 12px; background: #66c0f4; color: #10141b; border: 0; border-radius: 4px; font-weight: 700; cursor: pointer; }
+  .muted { color: #8f98a0; font-size: 0.85rem; }
+</style></head>
+<body>
+<h1>Example plugin</h1>
+<p class="muted" id="stats">Loading...</p>
+<form id="form">
+  <label for="greeting">Greeting shown to users</label>
+  <input id="greeting" maxlength="200">
+  <br><button>Save</button> <span id="state" class="muted"></span>
+</form>
+<script>
+  var session = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function call(path, options) {
+    options = options || {};
+    var headers = Object.assign({ Authorization: 'Bearer ' + session.token }, options.headers || {});
+    return fetch(path, Object.assign({}, options, { headers: headers }));
+  }
+
+  function load() {
+    var base = '/api/plugins/' + session.pluginId;
+    call(base + '/stats').then(function (r) { return r.json(); }).then(function (s) {
+      $('stats').textContent = s.notesCreated + ' notes created so far.';
+    }, function () { $('stats').textContent = 'Statistics not available.'; });
+    // The current greeting comes from the own endpoint of the plugin (admins have every right).
+    call(base + '/hello').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+      if (s) $('greeting').value = s.greeting;
+    });
+  }
+
+  // Only messages of the admin panel itself (same origin) are accepted.
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin || !event.data || event.data.type !== 'fream:init') return;
+    session = event.data;
+    load();
+  });
+
+  $('form').onsubmit = function (e) {
+    e.preventDefault();
+    var query = new URLSearchParams({ key: 'plugin.' + session.pluginId + '.greeting', value: $('greeting').value });
+    call('/api/settings/set?' + query, { method: 'POST' }).then(function (r) {
+      return r.text().then(function (body) {
+        // A value the SettingValidator rejects comes back as an error with its reason.
+        $('state').textContent = r.ok ? 'Saved' : 'Not saved: ' + body;
+      });
+    });
+  };
+</script>
+</body></html>

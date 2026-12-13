@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  Section in the client settings (slot "settings" in plugin.json), below "Plugins".
+
+  fream.settings keeps a JSON object per plugin. Scope "user" belongs to the account and follows the user to every
+  device. Scope "device" stays on this device. Settings of admins (like the greeting) are server settings instead,
+  see ExampleSettings.java.
+-->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="fream-plugin-sdk.js"></script></head>
+<body>
+<label class="muted">Nickname (saved for your account): <input id="nick"></label>
+<button id="save">Save</button> <span id="state" class="muted"></span>
+<script>
+  FreamPlugin.connect().then(function (fream) {
+    fream.settings.get('user').then(function (s) { document.getElementById('nick').value = s.nick || ''; });
+    document.getElementById('save').onclick = function () {
+      fream.settings.set('user', { nick: document.getElementById('nick').value }).then(function () {
+        document.getElementById('state').textContent = 'saved';
+      }, function (e) { document.getElementById('state').textContent = e.message; });
+    };
+  });
+</script>
+</body></html>

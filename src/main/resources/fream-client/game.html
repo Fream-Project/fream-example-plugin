@@ -1,0 +1,15 @@
+<!doctype html>
+<!--
+  Panel on game pages (slot "gamePanel" in plugin.json), in the catalog and in the library. fream.info.context
+  names the game (gameId) and the page (view). The frame grows with its content, the SDK reports the height.
+-->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="fream-plugin-sdk.js"></script></head>
+<body>
+<div class="panel"><h2>Example plugin</h2><p class="muted" id="game">...</p></div>
+<script>
+  FreamPlugin.connect().then(function (fream) {
+    document.getElementById('game').textContent = 'This panel belongs to game ' + fream.info.context.gameId
+      + ' (' + fream.info.context.view + ').';
+  });
+</script>
+</body></html>

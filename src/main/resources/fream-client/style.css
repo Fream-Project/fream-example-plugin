@@ -1,0 +1,11 @@
+/*
+ * Styles of the plugin pages. The client sets its theme as CSS variables on :root (--fream-bg, --fream-text,
+ * --fream-accent, ...), so the pages follow the colours of the client and of theme plugins. The second value of
+ * var() is only used outside the client.
+ */
+body { margin: 0; padding: 12px; font-family: system-ui, sans-serif; background: transparent; color: var(--fream-text, #c6d4df); }
+h1, h2 { color: var(--fream-text-strong, #fff); margin: 0 0 8px; font-size: 1.1rem; }
+button { background: var(--fream-accent, #66c0f4); color: var(--fream-bg-panel, #10141b); border: 0; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
+input { background: var(--fream-bg-panel, #10141b); color: var(--fream-text, #c6d4df); border: 1px solid var(--fream-border, #333); border-radius: 4px; padding: 6px; }
+.muted { color: var(--fream-text-muted, #8f98a0); font-size: 0.85rem; }
+.panel { background: var(--fream-bg-raised, #2a3f5a); border-radius: 6px; padding: 12px; }

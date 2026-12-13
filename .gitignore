@@ -1,0 +1,14 @@
+target/
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Keys and secrets
+.fream-keys
+*.key
+*.pub
+*.secret
+

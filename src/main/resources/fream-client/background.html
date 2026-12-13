@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Invisible page (slot "background" in plugin.json). It runs in the main window of the client as long as the
+  plugin is active. Use it for work that must not depend on an open page, here the messages of the backend.
+-->
+<html><head><meta charset="utf-8"><script src="fream-plugin-sdk.js"></script></head>
+<body>
+<script>
+  FreamPlugin.connect().then(function (fream) {
+    // Messages the backend sends with PluginMessenger.send(id, user, type, payload). payload arrives parsed
+    // when it is JSON.
+    fream.on('message', function (m) {
+      if (m.type === 'ping') fream.toast('Example plugin', m.payload && m.payload.text ? m.payload.text : 'ping');
+    });
+  });
+</script>
+</body></html>
